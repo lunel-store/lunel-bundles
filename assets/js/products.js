@@ -42,8 +42,8 @@
 
   // Layout is two cards per product page:
   //   - the bundle being viewed (each bundle's show_on lists only its own page)
-  //   - مجموعة لونيل المتكاملة (bundle 3, show_on null = every page), last
-  // On the المتكاملة page itself both are the same bundle, so one card shows.
+  //   - مجموعة لونيل المتكاملة (bundle 3), last
+  // The المتكاملة page itself shows no bundles section at all.
   // `show_on` lists the product pages a bundle appears on; omit/null = every page.
   window.LUNEL_PRODUCTS = {
     1494851272: {
@@ -99,7 +99,7 @@
       salePrice: '449',
       discountText: 'وفر %50',
       order: 3,
-      show_on: null,
+      show_on: [P1_TATHEER, P2_HASSASA, P4_ASASIYA, P5_HALAT],
       ribbons: [
         {
           text: 'هدايا إضافية',

@@ -40,11 +40,10 @@
   var P4_ASASIYA = 922735217; // مجموعة العناية الأساسية
   var P5_HALAT = 1467931160; // مجموعة الهالات والترطيب
 
-  // Layout is three slots per product page:
-  //   slot 1 (order 1): bundle 1 by default, replaced by bundle 4 on its own
-  //                     page and bundle 5 on its own page (these never co-occur)
-  //   slot 2 (order 2): bundle 2 (always shown)
-  //   slot 3 (order 3): bundle 3 (always shown)
+  // Layout is two cards per product page:
+  //   - the bundle being viewed (each bundle's show_on lists only its own page)
+  //   - مجموعة لونيل المتكاملة (bundle 3), last
+  // The المتكاملة page itself shows no bundles section at all.
   // `show_on` lists the product pages a bundle appears on; omit/null = every page.
   window.LUNEL_PRODUCTS = {
     1494851272: {
@@ -58,7 +57,7 @@
       salePrice: '229',
       discountText: 'وفر %35',
       order: 1,
-      show_on: [P1_TATHEER, P2_HASSASA, P3_MOTAKAMILA],
+      show_on: [P1_TATHEER],
       ribbons: [
         {
           text: 'أفضل قيمة',
@@ -78,8 +77,8 @@
       price: '600',
       salePrice: '399',
       discountText: 'وفر %35',
-      order: 2,
-      show_on: null,
+      order: 1,
+      show_on: [P2_HASSASA],
       ribbons: [
         {
           text: 'وصل حديثًا',
@@ -100,7 +99,7 @@
       salePrice: '449',
       discountText: 'وفر %50',
       order: 3,
-      show_on: null,
+      show_on: [P1_TATHEER, P2_HASSASA, P4_ASASIYA, P5_HALAT],
       ribbons: [
         {
           text: 'هدايا إضافية',

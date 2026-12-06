@@ -554,7 +554,6 @@
   
   /* إخفاء عناصر معينة في الشريط */
   .product-single #sticky-bar .flex.flex-wrap.whitespace-nowrap.rtl\:space-x-reverse.space-x-1,
-  .product-single #sticky-bar salla-mini-checkout-widget,
   .product-single #sticky-bar .apple-pay-btn text {
     display: none !important;
   }
@@ -585,10 +584,9 @@
     flex-direction: row !important;
   }
   
-  /* توزيع الأزرار بنسبة متساوية */
-  .product-single #sticky-bar .s-add-product-button-main,
-  .product-single #sticky-bar salla-quick-buy {
-    width: 50%;
+  /* توزيع الأزرار: الصف الرئيسي يأخذ العرض كاملاً (Apple Pay مخفي، راجع style.css) */
+  .product-single #sticky-bar .s-add-product-button-main {
+    width: 100%;
   }
   
   /* ضبط عرض الأزرار الداخلية */

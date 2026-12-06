@@ -1263,3 +1263,121 @@ Salla.onReady(() => {
 
   Salla.hooks.mount('product:single.description', dom);
 });
+
+
+// temp fix
+(function () {
+  var BAD = '[object Object]';
+  var m = location.pathname.match(/\/p(\d+)(?:$|[\/?#])/);
+  if (!m) return;
+  var productId = m[1];
+
+  if (!document.getElementById('lunel-meta-css')) {
+    var st = document.createElement('style');
+    st.id = 'lunel-meta-css';
+    st.textContent = [
+      '#metadata-name .accordion-content-all:not([data-lunel-ok]){visibility:hidden}',
+      '#metadata-name .accordion-content > span.ml-1{margin:0;display:flex;flex-wrap:wrap;gap:.5rem;padding:.25rem 1.25rem 1rem;font-size:.875rem;line-height:1.6}',
+      '#metadata-name .lunel-chip{display:inline-flex;align-items:center;padding:.25rem .75rem;border-radius:999px;background:var(--store-background,#fff);border:1px solid rgba(0,0,0,.08);white-space:nowrap}',
+      '#metadata-name .accordion-content > img.field-image{display:block;box-sizing:border-box;width:100%;height:auto;margin:0;padding:.25rem 1.25rem 1rem}',
+      '#metadata-name .accordion-content > img.field-image + img.field-image{padding-top:0}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  var fieldsByName = null;
+  var attrNames = null;
+  var loading = null;
+  var failed = false;
+
+  function storeId() {
+    try { return (window.salla && salla.config && salla.config.get('store.id')) || ''; }
+    catch (e) { return ''; }
+  }
+
+  function load() {
+    if (loading) return loading;
+    loading = fetch('https://api.salla.dev/store/v1/metadata/values?type=product&entities%5B%5D=' + productId, {
+      headers: { 'Store-Identifier': String(storeId()) }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        fieldsByName = {};
+        attrNames = new Set();
+        (j.data || []).forEach(function (ent) {
+          (ent.sections || []).forEach(function (sec) {
+            (sec.fields || []).forEach(function (f) {
+              var name = String(f.name).trim();
+              if (sec.id === 'salla_attributes') attrNames.add(name);
+              else fieldsByName[name] = f;
+            });
+          });
+        });
+      })
+      .catch(function () { failed = true; }); // on failure, hide nothing
+    return loading;
+  }
+
+  function toList(v) {
+    if (Array.isArray(v)) {
+      return v.filter(function (x) { return x && x.selected !== false; })
+              .map(function (x) { return typeof x === 'object' ? (x.name != null ? x.name : (x.value != null ? x.value : '')) : String(x); })
+              .filter(Boolean);
+    }
+    if (v && typeof v === 'object') return [v.name != null ? v.name : (v.value != null ? v.value : '')].filter(Boolean);
+    return v ? [String(v)] : [];
+  }
+
+  function renderChips(span, items) {
+    span.textContent = '';
+    items.forEach(function (t) {
+      var c = document.createElement('span');
+      c.className = 'lunel-chip';
+      c.textContent = t;
+      span.appendChild(c);
+    });
+    span.setAttribute('data-fixed', '1');
+  }
+
+  function itemName(item) {
+    var head = item.querySelector('.accordion');
+    return head ? head.textContent.trim() : '';
+  }
+
+  function apply() {
+    if (!document.querySelector('#metadata-name .accordion-content-all:not([data-lunel-ok])')) return;
+
+    load().then(function () {
+      document.querySelectorAll('#metadata-name .accordion-content-all:not([data-lunel-ok])').forEach(function (item) {
+        var name = itemName(item);
+
+        if (!failed && attrNames && attrNames.has(name)) {
+          item.remove();
+          return;
+        }
+
+        item.querySelectorAll('.accordion-content > span.ml-1:not([data-fixed])').forEach(function (span) {
+          if (span.textContent.indexOf(BAD) !== -1) {
+            var f = fieldsByName && fieldsByName[name];
+            if (f) renderChips(span, toList(f.value));
+          } else {
+            renderChips(span, [span.textContent.trim()].filter(Boolean));
+          }
+        });
+
+        item.setAttribute('data-lunel-ok', '1');
+      });
+
+      var box = document.getElementById('metadata-name');
+      if (box && !box.querySelector('.accordion-content-all')) box.hidden = true;
+    });
+  }
+
+  function start() {
+    new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
+    apply();
+  }
+
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
+})();

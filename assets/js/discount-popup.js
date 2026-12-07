@@ -2,7 +2,7 @@
  * Lunel — 10% first-order discount bar + popup.
  * Loaded by init.js (after salla-custom.css, which styles the .mini-popup bar).
  * The popup never opens by itself: the small bottom bar is the only way in.
- * "عطني الكود" copies the code, closes the popup at once and shows a short
+ * The "Get the code" button copies the code, closes the popup at once and shows a short
  * confirmation with the code. Popup styles are injected here.
  */
 (function () {
@@ -161,9 +161,9 @@
     closeMini.style.cursor = 'pointer';
     closeMini.style.pointerEvents = 'auto';
 
-    // عند الضغط على الشريط يفتح البوب-أب
+    // Tapping the bar opens the popup
     const openFromMini = (e) => {
-      if (e.target.closest('.mini-close')) return; // زر الإغلاق لا يفتح البوب-أب
+      if (e.target.closest('.mini-close')) return; // The close button does not open the popup
       hideMiniPopup(mini);
       createPopup();
     };

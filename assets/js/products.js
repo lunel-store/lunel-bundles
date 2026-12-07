@@ -34,16 +34,16 @@
   }
 
   // Product-page ids used by the show_on allow-lists below.
-  var P1_TATHEER = 1494851272; // مجموعة التفتيح والنضارة
-  var P2_HASSASA = 578216258; // مجموعة البشرة الحساسة
-  var P3_MOTAKAMILA = 1822939513; // مجموعة لونيل المتكاملة
-  var P4_ASASIYA = 922735217; // مجموعة العناية الأساسية
-  var P5_HALAT = 1467931160; // مجموعة الهالات والترطيب
+  var P1_TATHEER = 1494851272; // Brightening & Glow set
+  var P2_HASSASA = 578216258; // Sensitive Skin set
+  var P3_MOTAKAMILA = 1822939513; // Lunel Complete set
+  var P4_ASASIYA = 922735217; // Essential Care set
+  var P5_HALAT = 1467931160; // Dark Circles & Hydration set
 
   // Layout is two cards per product page:
   //   - the bundle being viewed (each bundle's show_on lists only its own page)
-  //   - مجموعة لونيل المتكاملة (bundle 3), last
-  // The المتكاملة page itself shows no bundles section at all.
+  // - Lunel Complete set (bundle 3), last
+  // The Complete set page itself shows no bundles section at all.
   // `show_on` lists the product pages a bundle appears on; omit/null = every page.
   window.LUNEL_PRODUCTS = {
     1494851272: {

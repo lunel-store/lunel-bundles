@@ -311,8 +311,8 @@ body .featured_product_larg a.product-entry__title {
 }
 
 /* All product badges are static, to keep the store calm:
-   Lunel badges (أفضل قيمة، وصل حديثًا، هدايا إضافية، توصيل مجاني…) and the
-   theme's availability badge (متوفر / غير متوفر) ping halo. */
+   Lunel badges (best value, new arrival, extra gifts, free delivery…) and the
+   ping halo of the theme's availability badge (in stock / out of stock). */
 .lunel-product-badge,
 .fast-animate-pulse {
   animation: none !important;

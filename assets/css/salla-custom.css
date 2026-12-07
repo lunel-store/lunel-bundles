@@ -183,65 +183,10 @@
       width: 80%;
       left: 10%;
   }
-  /* الخلفية */
-  .popup-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-  }
   custom-salla-product-card {
       box-shadow: none !important;
   }
-  /* البوبب الرئيسي — الخلفية والأبعاد الفعلية يحددها الكود في script.js
-     (بناءً على أبعاد صورة الحملة الحقيقية)، حتى لا تُقص/تُمطط الصورة. */
-  .popup-box {
-   background-size: cover;
-   background-position: center;
-   color: #fff;
-   padding:20px;
-   border-radius: 12px;
-   position: relative;
-   width: 376px;
-   max-width: 90vw;
-   max-height: 90vh;
-   box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-   text-align: center;
-   display: flex;
-   flex-direction: column;
-   justify-content: end;
-  }
-
-  /* زر إغلاق */
-  .popup-close {
-    position: absolute;
-    top: 30px;
-    right: 10px;
-    cursor: pointer;
-    font-size: 20px;
-     color: #75757a;
-  }
-
-  /* نص البوبب */
-
-  .popup-text {
-    font-size: 16px;
-    margin-bottom: 15px;
-  }
-
-  /* أزرار */
-  .popup-box button {
-
-    padding: 10px 20px;
-    border: none;
-    cursor: pointer;
-  }
+  /* البوب-أب (خصم 10%) صار بتنسيق مستقل داخل original/script.js */
   /* ✅ شريط صغير أسفل المتصفح */
   .mini-popup {
     position: fixed;
@@ -918,38 +863,6 @@
 
 #sticky-bar .saji-pdp__buybox-price {
     display: none !important;
-}
-
-.popup-box {
-    background-image: url(https://cdn.imgchest.com/files/cfa2f6a516d6.png);
-}
-
-.popup-box .get-code,
-.popup-box .cancel {
-    font-family: 'The Year of The Camel', sans-serif !important;
-    font-size: 1.3rem;
-    font-weight: 900;
-    position: relative;
-    top: -7px;
-    padding: 0 20px !important;
-    border: 1.5px solid #222222;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-
-.popup-box .get-code {
-    background-color: #ffffff;
-    color: #111111;
-    width: 65%;
-    height: 48px;
-}
-
-.popup-box .cancel {
-    width: 35%;
-    height: 48px;
-    background-color: #f2f2f2;
-    color: #8a8a8a;
-    text-decoration-line: unset;
 }
 
 button.s-button-element.s-button-btn.s-button-solid.s-button-wide.s-button-primary.s-button-loader-after {

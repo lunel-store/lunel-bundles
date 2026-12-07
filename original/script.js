@@ -1,5 +1,5 @@
 /* Add custom JS styles below */
-window.LUNEL_REPO_VERSION = 'v8.4.7.8';
+window.LUNEL_REPO_VERSION = 'v8.4.7.9';
 
 console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
 
@@ -37,9 +37,109 @@ function createCloseButton(className, callback) {
     return button;
   }
   
+  // Start: Discount popup (خصم 10% على أول طلب) ------------------------
+  // The popup never opens by itself. The small bottom bar is the only way
+  // in: tapping it opens the popup. "عطني الكود" copies the code, closes the
+  // popup straight away and shows a short confirmation with the code.
+  // Styles are injected below so the popup does not wait on any CSS file.
+  const DISCOUNT_CODE = 'WF10';
+  // The artwork (with the buttons drawn on it) is assets/images/discount-popup.webp
+  // in this repo, served by jsDelivr at the same version tag as everything else.
+  const POPUP_IMAGE_URL =
+    'https://cdn.jsdelivr.net/gh/lunel-store/lunel-bundles@' +
+    (window.LUNEL_REPO_VERSION || 'main') +
+    '/assets/images/discount-popup.webp';
+
+  let popupImagePreloaded = false;
+  function preloadPopupImage() {
+    if (popupImagePreloaded) return;
+    popupImagePreloaded = true;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = POPUP_IMAGE_URL;
+  }
+
+  function injectDiscountPopupStyles() {
+    if (document.getElementById('lunel-dpop-css')) return;
+    const style = document.createElement('style');
+    style.id = 'lunel-dpop-css';
+    // Hit areas are placed in % of the artwork (1122 x 1152) so they always sit
+    // exactly on the buttons drawn in the image, at any screen size.
+    style.textContent = [
+      '.lunel-dpop-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);opacity:0;transition:opacity .25s ease;-webkit-tap-highlight-color:transparent}',
+      '.lunel-dpop-overlay.is-open{opacity:1}',
+      '.lunel-dpop-box{position:relative;width:min(92vw,400px,calc(85vh * 1122 / 1152));aspect-ratio:1122/1152;border-radius:14px;overflow:hidden;background:#050608;box-shadow:0 20px 60px rgba(0,0,0,.5);transform:scale(.95);transition:transform .25s ease;direction:ltr}',
+      '.lunel-dpop-overlay.is-open .lunel-dpop-box{transform:scale(1)}',
+      '.lunel-dpop-img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}',
+      '.lunel-dpop-hit{position:absolute;margin:0;padding:0;border:0;background:transparent;color:transparent;font-size:0;cursor:pointer;border-radius:6px;transition:background-color .15s ease,transform .1s ease;-webkit-tap-highlight-color:transparent}',
+      '.lunel-dpop-hit:active{transform:scale(.97);background:rgba(0,0,0,.08)}',
+      '.lunel-dpop-hit:focus-visible{outline:2px solid #fff;outline-offset:2px}',
+      '.lunel-dpop-get{left:40.1%;top:78.1%;width:51.6%;height:12.5%}',
+      '.lunel-dpop-no{left:8.3%;top:78.1%;width:28.6%;height:12.5%}',
+      '.lunel-dpop-x{left:86.2%;top:4%;width:9.8%;height:9.6%;border-radius:50%}',
+      '.lunel-dpop-x:active{background:rgba(255,255,255,.12)}',
+      '.lunel-dpop-toast{position:fixed;left:50%;bottom:90px;z-index:10001;transform:translate(-50%,12px);opacity:0;transition:opacity .25s ease,transform .25s ease;background:#111;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;line-height:1.5;text-align:center;direction:rtl;max-width:90vw;pointer-events:none}',
+      '.lunel-dpop-toast.is-shown{opacity:1;transform:translate(-50%,0)}',
+      '.lunel-dpop-toast b{font-weight:700;letter-spacing:1px}',
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  // Clipboard API first; falls back to a hidden textarea where it is missing
+  // or blocked (older iOS Safari, in-app browsers).
+  function copyText(text) {
+    function fallback() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => fallback()
+      );
+    }
+    return Promise.resolve(fallback());
+  }
+
+  let toastTimer = null;
+  function showCodeToast(copied) {
+    let toast = document.querySelector('.lunel-dpop-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'lunel-dpop-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = copied
+      ? 'تم نسخ كود الخصم <b>' + DISCOUNT_CODE + '</b> ✓<br>استخدمه عند إتمام الطلب'
+      : 'كود الخصم: <b>' + DISCOUNT_CODE + '</b><br>استخدمه عند إتمام الطلب';
+    requestAnimationFrame(() => toast.classList.add('is-shown'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('is-shown');
+      setTimeout(() => toast.remove(), 300);
+    }, 3500);
+  }
+
   function showMiniPopup() {
+    // A bar that is still fading out must not block a new one, otherwise a
+    // quick open-then-close would leave the page without the bar.
+    document.querySelectorAll('.mini-popup[data-leaving]').forEach((el) => el.remove());
     if (document.querySelector('.mini-popup')) return;
-  
+
     const mini = document.createElement('div');
     mini.className =
       'mini-popup fixed left-4 bottom-[27px] opacity-0 transition-all duration-400 ease-in-out   bg-[#000000d9] text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 cursor-pointer w-fit max-w-[90%] !z-20';
@@ -52,11 +152,12 @@ function createCloseButton(className, callback) {
     mini.style.gap = '8px';
     mini.style.paddingRight = '40px';
     mini.style.zIndex = 22;
-  
+    mini.setAttribute('role', 'button');
+    mini.setAttribute('tabindex', '0');
+
     const label = document.createElement('span');
     label.textContent = 'احصل على خصم 10% على أول طلب';
-    // label.textContent = 'عرض اليوم الوطني لمدة 24 ساعة';
-  
+
     const closeMini = createCloseButton('mini-close', () => hideMiniPopup(mini));
     closeMini.style.position = 'absolute';
     closeMini.style.right = '10px';
@@ -71,145 +172,141 @@ function createCloseButton(className, callback) {
     closeMini.style.lineHeight = '1';
     closeMini.style.cursor = 'pointer';
     closeMini.style.pointerEvents = 'auto';
-    
-  
-    // ✅ عند الضغط على الميني يفتح البوب-أب
-    mini.addEventListener('click', (e) => {
-      if (e.target.closest('.mini-close')) return; // لا تفتح البوب-أب عند الضغط على زر الإغلاق
+
+    // عند الضغط على الشريط يفتح البوب-أب
+    const openFromMini = (e) => {
+      if (e.target.closest('.mini-close')) return; // زر الإغلاق لا يفتح البوب-أب
       hideMiniPopup(mini);
       createPopup();
+    };
+    mini.addEventListener('click', openFromMini);
+    mini.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFromMini(e);
+      }
     });
-  
+    // Warm the artwork up as soon as the customer reaches for the bar.
+    mini.addEventListener('pointerenter', preloadPopupImage, { once: true });
+    mini.addEventListener('touchstart', preloadPopupImage, { once: true, passive: true });
+
     mini.appendChild(label);
     mini.appendChild(closeMini);
     document.body.appendChild(mini);
-  
+
     requestAnimationFrame(() => {
       mini.style.opacity = '1';
       updateMiniPopupPosition();
     });
   }
-  
+
   function hideMiniPopup(mini) {
+    mini.setAttribute('data-leaving', '');
     mini.style.opacity = '0';
+    mini.style.pointerEvents = 'none';
     setTimeout(() => {
       if (mini && mini.parentNode) mini.parentNode.removeChild(mini);
     }, 400);
   }
-  
-  // Keep in sync with the background-image url in the .popup-box rule
-  // (assets/css/salla-custom.css). Used only to read the campaign image's real
-  // aspect ratio so the box is sized to match it instead of a hardcoded
-  // guess — swapping the campaign image just works without a CSS edit.
-  const POPUP_BG_IMAGE_URL = 'https://cdn.imgchest.com/files/cfa2f6a516d6.png';
 
   function createPopup() {
-    if (document.querySelector('.popup-overlay')) return;
+    if (document.querySelector('.lunel-dpop-overlay')) return;
+    injectDiscountPopupStyles();
+    preloadPopupImage();
 
     const overlay = document.createElement('div');
-    overlay.className =
-      'popup-overlay fixed inset-0 bg-black/50 flex justify-center items-center opacity-0 transition-opacity duration-300 z-[10000]';
+    overlay.className = 'lunel-dpop-overlay';
 
-    const popup = document.createElement('div');
-    popup.className =
-      'popup-box transform scale-95 transition-transform duration-300 relative';
+    const box = document.createElement('div');
+    box.className = 'lunel-dpop-box';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'احصل على خصم 10% على أول طلب');
 
-    const bgImg = new Image();
-    bgImg.onload = () => {
-      if (bgImg.naturalWidth && bgImg.naturalHeight) {
-        popup.style.aspectRatio = `${bgImg.naturalWidth} / ${bgImg.naturalHeight}`;
-      }
-    };
-    bgImg.src = POPUP_BG_IMAGE_URL;
+    const img = document.createElement('img');
+    img.className = 'lunel-dpop-img';
+    img.src = POPUP_IMAGE_URL;
+    img.alt =
+      'ضمان لونيل 3x3: نرجع لك 3 أضعاف المبلغ إذا ما لاحظتِ أي نتيجة خلال 3 أسابيع. احصل على خصم 10%';
+    img.width = 1122;
+    img.height = 1152;
+    img.decoding = 'async';
 
-    const closeBtn = createCloseButton('popup-close absolute top-3 right-4 text-2xl', () => {
+    function hitButton(className, label, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lunel-dpop-hit ' + className;
+      btn.setAttribute('aria-label', label);
+      btn.textContent = label;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClick();
+      });
+      return btn;
+    }
+
+    let closing = false;
+    function close() {
+      if (closing) return;
+      closing = true;
+      document.removeEventListener('keydown', onKeydown);
       hidePopup(overlay);
       showMiniPopup();
-    });
-  
-    const text = document.createElement('div');
-    text.className = 'popup-text';
-    text.innerHTML = `
-     
-    `;
-  
-    // const getCodeBtn = createButton(
-    //   'get-code bg-[#d07779] text-white px-4 py-2 rounded-md',
-    //   'عطني الكود',
-    //   () => {
-    //     window.open('https://api.whatsapp.com/send?phone=966557174342&text=%D8%B3%D9%85%D8%B9%D8%AA%20%D8%B9%D9%86%D8%AF%D9%83%D9%85%20%D8%A3%D9%82%D9%88%D9%89%20%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%20%D9%84%D9%84%D8%AA%D9%81%D8%AA%D9%8A%D8%AD%20%D9%88%D8%A7%D9%84%D9%86%D8%B6%D8%A7%D8%B1%D8%A9%D8%8C%20%D9%88%D9%81%D9%8A%D9%87%20%D9%83%D9%88%D8%AF%20%D8%AE%D8%B5%D9%85%20%D8%B9%D9%84%D9%89%20%D8%A3%D9%88%D9%84%20%D8%B7%D9%84%D8%A8%D8%9F%20%F0%9F%91%80', '_blank');
-    //   }
-    // );
-  
-  
-    const getCodeBtn = createButton(
-    'get-code bg-[#d07779] text-white px-4 py-2 rounded-md',
-    'انسخ الكود: WF10',
-    () => {
-      const code = 'WF10';
-  
-      navigator.clipboard.writeText(code).then(() => {
-        // اختياري: تغيير النص مؤقتًا للتأكيد
-        getCodeBtn.textContent = 'تم نسخ الكود';
-        setTimeout(() => {
-          getCodeBtn.textContent = 'انسخ الكود: WF10';
-        }, 2000);
-      }).catch(() => {
-        alert('حدث خطأ أثناء نسخ الكود');
-      });
     }
-  );
-  
-  
-    const cancelBtn = createButton(
-      'cancel text-gray-500 underline rounded-md',
-      'لا، شكرًا',
-      () => {
-        hidePopup(overlay);
-        showMiniPopup();
-      }
-    );
-  
-    const buttonsWrapper = document.createElement('div');
-    buttonsWrapper.className = 'popup-buttons flex justify-center items-center gap-2 mt-6';
-    buttonsWrapper.appendChild(getCodeBtn);
-    buttonsWrapper.appendChild(cancelBtn);
-  
-    overlay.onclick = (e) => {
-      if (e.target === overlay) {
-        hidePopup(overlay);
-        showMiniPopup();
-      }
-    };
-  
-    popup.appendChild(closeBtn);
-    popup.appendChild(text);
-    popup.appendChild(buttonsWrapper);
-    overlay.appendChild(popup);
+
+    function onKeydown(e) {
+      if (e.key === 'Escape') close();
+    }
+
+    const getCodeBtn = hitButton('lunel-dpop-get', 'عطني الكود', () => {
+      // Copy inside the tap itself (required by iOS), then close right away
+      // without waiting for the clipboard promise.
+      const copying = copyText(DISCOUNT_CODE);
+      close();
+      copying.then(showCodeToast, () => showCodeToast(false));
+    });
+    const cancelBtn = hitButton('lunel-dpop-no', 'لا، شكرًا', close);
+    const closeBtn = hitButton('lunel-dpop-x', 'إغلاق', close);
+
+    // Ignore backdrop taps in the first moments, so a quick double tap on the
+    // bar does not open and instantly close the popup.
+    const openedAt = Date.now();
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay && Date.now() - openedAt > 400) close();
+    });
+    document.addEventListener('keydown', onKeydown);
+
+    box.appendChild(img);
+    box.appendChild(closeBtn);
+    box.appendChild(cancelBtn);
+    box.appendChild(getCodeBtn);
+    overlay.appendChild(box);
     document.body.appendChild(overlay);
-  
+
     requestAnimationFrame(() => {
-      overlay.style.opacity = '1';
-      popup.style.transform = 'scale(1)';
+      overlay.classList.add('is-open');
+      try {
+        getCodeBtn.focus({ preventScroll: true });
+      } catch (e) {}
     });
   }
-  
+
   function hidePopup(overlay) {
-    overlay.style.opacity = '0';
-    const popup = overlay.querySelector('.popup-box');
-    popup.style.transform = 'scale(0.95)';
+    overlay.classList.remove('is-open');
+    overlay.style.pointerEvents = 'none';
     setTimeout(() => {
       if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    }, 300);
+    }, 250);
   }
-  
+
   function updateMiniPopupPosition() {
     const mini = document.querySelector('.mini-popup');
     if (!mini) return;
-  
+
     const isProductPage = document.body.classList.contains('product-single');
     const stickyBar = document.querySelector('#sticky-bar');
-  
+
     if (isProductPage && stickyBar) {
       const scrollY = window.scrollY || window.pageYOffset;
       if (scrollY > 50) {
@@ -219,25 +316,30 @@ function createCloseButton(className, callback) {
         return;
       }
     }
-  
+
     mini.style.bottom = '27px';
   }
-  
-  window.addEventListener('load', () => {
-    const popupShown = sessionStorage.getItem('popupShown');
-  
-    if (!popupShown) {
-      setTimeout(() => {
-        createPopup();
-        sessionStorage.setItem('popupShown', 'true');
-      }, 8000);
+
+  // The popup no longer opens on its own: only the bottom bar is shown.
+  function initDiscountBar() {
+    showMiniPopup();
+    // Fetch the artwork in idle time so the popup opens instantly on tap.
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(preloadPopupImage, { timeout: 4000 });
     } else {
-      showMiniPopup();
+      setTimeout(preloadPopupImage, 2000);
     }
-  });
-  
-  window.addEventListener('scroll', updateMiniPopupPosition);
+  }
+
+  if (document.readyState === 'complete') {
+    initDiscountBar();
+  } else {
+    window.addEventListener('load', initDiscountBar);
+  }
+
+  window.addEventListener('scroll', updateMiniPopupPosition, { passive: true });
   window.addEventListener('resize', updateMiniPopupPosition);
+  // End: Discount popup ------------------------
   
   
   

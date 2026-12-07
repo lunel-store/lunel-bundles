@@ -321,29 +321,51 @@
     return a.left < b.right + GAP && b.left < a.right + GAP;
   }
 
-  function positionFloating() {
-    const barRect = getVisibleStickyBarRect();
-    const base = barRect ? Math.round(window.innerHeight - barRect.top + GAP) : SAFE_BOTTOM;
-
-    const mini = document.querySelector('.mini-popup:not([data-leaving])');
-    let miniRect = null;
-    if (mini) {
-      mini.style.setProperty('bottom', base + 'px', 'important');
-      miniRect = mini.getBoundingClientRect();
-    }
-
-    ['whatsapp-up', 'progress'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
+  // Offsets are applied through CSS variables read by an !important
+  // stylesheet rule. The theme writes inline `bottom` / `transition` on its
+  // floating buttons while scrolling; inline styles without !important lose to
+  // this rule, so the theme can never push WhatsApp back over the bar.
+  function injectFloatingStyles() {
+    if (document.getElementById('lunel-float-css')) return;
+    const style = document.createElement('style');
+    style.id = 'lunel-float-css';
+    style.textContent = [
+      // Fade only: if the bar slid while WhatsApp jumped, they would cross.
+      '.mini-popup{bottom:var(--lunel-mini-bottom,' + SAFE_BOTTOM + 'px)!important;transition:opacity .4s ease!important}',
       // The theme slides these in with a 1s transition on every property,
       // which let them drift over the bar. Only fade, never slide.
-      el.style.setProperty('transition', 'opacity .3s ease', 'important');
+      '#whatsapp-up{bottom:var(--lunel-wa-bottom,' + SAFE_BOTTOM + 'px)!important;z-index:23!important;transition:opacity .3s ease!important}',
+      '#progress{bottom:var(--lunel-up-bottom,' + SAFE_BOTTOM + 'px)!important;transition:opacity .3s ease!important}',
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  const FLOAT_VARS = { 'whatsapp-up': '--lunel-wa-bottom', progress: '--lunel-up-bottom' };
+
+  function setVar(name, px) {
+    const root = document.documentElement.style;
+    const value = px + 'px';
+    if (root.getPropertyValue(name) !== value) root.setProperty(name, value);
+  }
+
+  function positionFloating() {
+    injectFloatingStyles();
+    const barRect = getVisibleStickyBarRect();
+    const base = barRect ? Math.round(window.innerHeight - barRect.top + GAP) : SAFE_BOTTOM;
+    setVar('--lunel-mini-bottom', base);
+
+    const mini = document.querySelector('.mini-popup:not([data-leaving])');
+    // We own the bar, so also pin its offset inline (beats any other script).
+    if (mini) mini.style.setProperty('bottom', base + 'px', 'important');
+    const miniRect = mini ? mini.getBoundingClientRect() : null;
+
+    Object.keys(FLOAT_VARS).forEach((id) => {
+      const el = document.getElementById(id);
       let bottom = base;
-      if (miniRect && miniRect.width && overlapsHorizontally(el.getBoundingClientRect(), miniRect)) {
+      if (el && miniRect && miniRect.width && overlapsHorizontally(el.getBoundingClientRect(), miniRect)) {
         bottom = base + Math.round(miniRect.height || 40) + GAP;
       }
-      el.style.setProperty('bottom', bottom + 'px', 'important');
-      if (id === 'whatsapp-up') el.style.setProperty('z-index', '23', 'important');
+      setVar(FLOAT_VARS[id], bottom);
     });
   }
 

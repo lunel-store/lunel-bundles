@@ -5,7 +5,7 @@
   window.__lunelProductBadgesLoaded = true;
 
   const BADGE_TARGET_LAYOUT_CLASSES =
-    'lunel-product-badge absolute right-1 z-20 flex items-center p-1 px-2 gap-1 fast-animate-pulse';
+    'lunel-product-badge absolute right-1 z-20 flex items-center p-1 px-2 gap-1';
 
   // Vertical offset (px) between stacked badges, and the top offset of the first one.
   const BADGE_STACK_START = 4;
@@ -82,9 +82,8 @@
     container.style.display = 'flex';
     container.style.top = BADGE_STACK_START + index * BADGE_STACK_GAP + 'px';
 
-    // Normalize animation classes even for pre-existing containers
-    container.classList.remove('animate-pulse');
-    container.classList.add('fast-animate-pulse');
+    // Badges are static (no pulsing): strip any animation class.
+    container.classList.remove('animate-pulse', 'fast-animate-pulse');
 
     var svg = '';
 

@@ -1,5 +1,5 @@
 /* Add custom JS styles below */
-window.LUNEL_REPO_VERSION = 'v8.4.7.9';
+window.LUNEL_REPO_VERSION = 'v8.4.8.0';
 
 console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
 

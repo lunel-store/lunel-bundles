@@ -25,7 +25,8 @@
     return closeBtn;
   }
 
-  const DISCOUNT_CODE = 'WF10';
+  const DISCOUNT_CODE = 'N10';
+  const MINI_TEXT = 'احصل على خصم خاص';
   // The artwork (with the buttons drawn on it) is assets/images/discount-popup.webp
   // in this repo, served by jsDelivr at the same version tag as everything else.
   const POPUP_IMAGE_URL =
@@ -126,20 +127,24 @@
     const mini = document.createElement('div');
     mini.className =
       'mini-popup fixed left-4 bottom-[27px] opacity-0 transition-all duration-400 ease-in-out   bg-[#000000d9] text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 cursor-pointer w-fit max-w-[90%] !z-20';
-    mini.style.transition = 'all 0.4s ease';
+    // Fade only: sliding the bar would let it drift under WhatsApp mid-move.
+    mini.style.transition = 'opacity 0.4s ease';
     mini.style.position = 'fixed';
-    mini.style.left = '16px';
-    mini.style.bottom = '27px';
+    // Bottom-right corner, with WhatsApp stacked above it (positionFloating).
+    mini.style.left = 'auto';
+    mini.style.right = '20px';
+    mini.style.bottom = '24px';
     mini.style.display = 'inline-flex';
     mini.style.alignItems = 'center';
     mini.style.gap = '8px';
     mini.style.paddingRight = '40px';
-    mini.style.zIndex = 22;
+    // Above WhatsApp (23), so the bar can never end up hidden behind it.
+    mini.style.zIndex = 24;
     mini.setAttribute('role', 'button');
     mini.setAttribute('tabindex', '0');
 
     const label = document.createElement('span');
-    label.textContent = 'احصل على خصم 10% على أول طلب';
+    label.textContent = MINI_TEXT;
 
     const closeMini = createCloseButton('mini-close', () => hideMiniPopup(mini));
     closeMini.style.position = 'absolute';
@@ -176,16 +181,21 @@
     mini.appendChild(label);
     mini.appendChild(closeMini);
     document.body.appendChild(mini);
+    // Place the bar and lift WhatsApp before the bar becomes visible, so the
+    // two never overlap, not even for a frame.
+    positionFloating();
+    watchMiniSize(mini);
 
     requestAnimationFrame(() => {
       mini.style.opacity = '1';
-      updateMiniPopupPosition();
+      positionFloating();
     });
   }
 
   function hideMiniPopup(mini) {
     mini.setAttribute('data-leaving', '');
     mini.style.opacity = '0';
+    positionFloating();
     mini.style.pointerEvents = 'none';
     setTimeout(() => {
       if (mini && mini.parentNode) mini.parentNode.removeChild(mini);
@@ -204,7 +214,7 @@
     box.className = 'lunel-dpop-box';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
-    box.setAttribute('aria-label', 'احصل على خصم 10% على أول طلب');
+    box.setAttribute('aria-label', MINI_TEXT);
 
     const img = document.createElement('img');
     img.className = 'lunel-dpop-img';
@@ -283,24 +293,78 @@
     }, 250);
   }
 
-  function updateMiniPopupPosition() {
-    const mini = document.querySelector('.mini-popup');
-    if (!mini) return;
+  // Floating elements positioner -------------------------------------
+  // Owns the bottom offsets of the discount bar and of the theme's round
+  // floating buttons (WhatsApp #whatsapp-up, back-to-top #progress):
+  // - all sit on one bottom row, above the product sticky bar when it shows;
+  // - any round button that shares horizontal space with the bar is lifted a
+  //   full row above it, so the bar is never covered.
+  const SAFE_BOTTOM = 24; // px gap from the viewport bottom edge
+  const GAP = 12; // px gap between stacked elements / above the sticky bar
 
-    const isProductPage = document.body.classList.contains('product-single');
-    const stickyBar = document.querySelector('#sticky-bar');
+  function getVisibleStickyBarRect() {
+    if (!document.body || !document.body.classList.contains('product-single')) return null;
+    const bar = document.getElementById('sticky-bar');
+    if (!bar) return null;
+    const style = window.getComputedStyle(bar);
+    const rect = bar.getBoundingClientRect();
+    const isShown =
+      style.opacity !== '0' &&
+      style.pointerEvents !== 'none' &&
+      style.visibility !== 'hidden' &&
+      rect.height > 0 &&
+      rect.top < window.innerHeight;
+    return isShown ? rect : null;
+  }
 
-    if (isProductPage && stickyBar) {
-      const scrollY = window.scrollY || window.pageYOffset;
-      if (scrollY > 50) {
-        const rect = stickyBar.getBoundingClientRect();
-        const bottom = window.innerHeight - rect.top + 10;
-        mini.style.bottom = `${bottom}px`;
-        return;
-      }
+  function overlapsHorizontally(a, b) {
+    return a.left < b.right + GAP && b.left < a.right + GAP;
+  }
+
+  function positionFloating() {
+    const barRect = getVisibleStickyBarRect();
+    const base = barRect ? Math.round(window.innerHeight - barRect.top + GAP) : SAFE_BOTTOM;
+
+    const mini = document.querySelector('.mini-popup:not([data-leaving])');
+    let miniRect = null;
+    if (mini) {
+      mini.style.setProperty('bottom', base + 'px', 'important');
+      miniRect = mini.getBoundingClientRect();
     }
 
-    mini.style.bottom = '27px';
+    ['whatsapp-up', 'progress'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      // The theme slides these in with a 1s transition on every property,
+      // which let them drift over the bar. Only fade, never slide.
+      el.style.setProperty('transition', 'opacity .3s ease', 'important');
+      let bottom = base;
+      if (miniRect && miniRect.width && overlapsHorizontally(el.getBoundingClientRect(), miniRect)) {
+        bottom = base + Math.round(miniRect.height || 40) + GAP;
+      }
+      el.style.setProperty('bottom', bottom + 'px', 'important');
+      if (id === 'whatsapp-up') el.style.setProperty('z-index', '23', 'important');
+    });
+  }
+
+  // Re-place when the bar's size changes (font load, text wrap, rotation).
+  function watchMiniSize(mini) {
+    if (!('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(() => {
+      if (!mini.isConnected) return ro.disconnect();
+      positionFloating();
+    });
+    ro.observe(mini);
+  }
+
+  let floatTicking = false;
+  function scheduleFloating() {
+    if (floatTicking) return;
+    floatTicking = true;
+    requestAnimationFrame(() => {
+      floatTicking = false;
+      positionFloating();
+    });
   }
 
   // The popup no longer opens on its own: only the bottom bar is shown.
@@ -320,6 +384,10 @@
     window.addEventListener('load', initDiscountBar);
   }
 
-  window.addEventListener('scroll', updateMiniPopupPosition, { passive: true });
-  window.addEventListener('resize', updateMiniPopupPosition);
+  window.addEventListener('scroll', scheduleFloating, { passive: true });
+  window.addEventListener('resize', scheduleFloating);
+  // The theme may render or re-style its floating buttons late; re-check
+  // periodically (cheap: a few rect reads).
+  setInterval(positionFloating, 500);
+  positionFloating();
 })();

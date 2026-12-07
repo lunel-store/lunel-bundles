@@ -1,6 +1,7 @@
 /**
  * Lunel Bundles — single entry for external sites (e.g. jsDelivr).
  * banner-images.js loads first, independently of the chain below.
+ * discount-popup.js loads right after salla-custom.css, in parallel with the rest.
  * Loads assets strictly in order: salla-custom.css → style.css →
  * lunel-constants.js → badge-icons.js → products.js → bundles.js →
  * product-badges.js → custom-script.js → out-of-stock.js
@@ -101,7 +102,21 @@
     }
   });
 
-  loadCss(urlFor('assets/css/salla-custom.css'))
+  var sallaCustomCss = loadCss(urlFor('assets/css/salla-custom.css'));
+
+  // Discount bar + popup: needs only salla-custom.css (bar styles), so it does
+  // not wait for the rest of the chain below.
+  sallaCustomCss
+    .then(function () {
+      return loadScript(urlFor('assets/js/discount-popup.js'));
+    })
+    .catch(function (err) {
+      if (window.console && console.error) {
+        console.error(err && err.message ? err.message : err);
+      }
+    });
+
+  sallaCustomCss
     .then(function () {
       return loadCss(urlFor('assets/css/style.css'));
     })

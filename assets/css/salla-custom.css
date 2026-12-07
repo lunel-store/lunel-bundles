@@ -186,8 +186,8 @@
   custom-salla-product-card {
       box-shadow: none !important;
   }
-  /* البوب-أب (خصم 10%) صار بتنسيق مستقل داخل original/script.js */
-  /* ✅ شريط صغير أسفل المتصفح */
+  /* The discount popup is styled on its own in assets/js/discount-popup.js */
+  /* ✅ Small bar at the bottom of the screen */
   .mini-popup {
     position: fixed;
     right: 20px;
@@ -307,7 +307,7 @@
   }
   .discount-badge {
      display: inline-block;
-      background-color: #FFD700; /* أصفر */
+      background-color: #FFD700; /* Yellow */
       color: #f24822;
       padding: 2px 6px;
       margin-top: 0;
@@ -497,18 +497,18 @@
       padding: 0 !important;
   }
   
-  /* إخفاء عناصر معينة في الشريط */
+  /* Hide some elements in the bar */
   .product-single #sticky-bar .flex.flex-wrap.whitespace-nowrap.rtl\:space-x-reverse.space-x-1,
   .product-single #sticky-bar .apple-pay-btn text {
     display: none !important;
   }
   
-  /* جعل جميع العناصر داخل الشريط بعرض كامل */
+  /* Make every element in the bar full width */
   .product-single #sticky-bar div {
     width: 100%;
   }
   
-  /* تخصيص عرض حقل الكمية */
+  /* Quantity field width */
   .product-single #sticky-bar salla-quantity-input,
   .product-single #sticky-bar .s-quantity-input-container {
     width: 100%;
@@ -518,30 +518,30 @@
     flex: 1;
   }
   
-  /* تحسين شكل الأزرار */
+  /* Better-looking buttons */
   .product-single #sticky-bar button {
     border-radius: 6px !important;
   }
   
-  /* ترتيب الأزرار بجانب بعض */
+  /* Buttons side by side */
   .product-single #sticky-bar salla-add-product-button {
     display: flex;
     flex-direction: row !important;
   }
   
-  /* توزيع الأزرار: الصف الرئيسي يأخذ العرض كاملاً (Apple Pay مخفي، راجع style.css) */
+  /* Button layout: the main row takes the full width (Apple Pay is hidden, see style.css) */
   .product-single #sticky-bar .s-add-product-button-main {
     width: 100%;
   }
   
-  /* ضبط عرض الأزرار الداخلية */
+  /* Inner button widths */
   .product-single #sticky-bar .s-quick-buy-apple-pay,
   .product-single #sticky-bar .s-add-product-button-main salla-button {
     width: 100% !important;
     margin: 0 !important;
   }
   
-  /* تخصيص زر Apple Pay */
+  /* Apple Pay button */
   .product-single #sticky-bar .apple-pay-btn {
     height: 48px !important;
     border-radius: 6px !important;
@@ -587,7 +587,7 @@
     position: absolute;
     bottom: -12px;
     left: 10%;
-    height: 1px; /* ارتفاع الحد */
+    height: 1px; /* Border height */
     width: 80%;
     background: rgba(225, 222, 217, 1); 
     z-index: 2;

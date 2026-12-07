@@ -1,5 +1,5 @@
 /* Add custom JS styles below */
-window.LUNEL_REPO_VERSION = 'v8.4.7.9';
+window.LUNEL_REPO_VERSION = 'v8.4.8.0';
 
 console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
 
@@ -36,20 +36,20 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
     const html = document.documentElement;
     const isRTL = html.getAttribute('dir') === 'rtl';
   
-    // ===== زر الاشتراك (نص الزر) =====
+    // ===== Subscribe button (button text) =====
     (function updateSubscribeBtn() {
       const form = document.getElementById('mc-embedded-subscribe-form');
       const btnText = form?.querySelector('.btn__text');
       if (btnText) btnText.textContent = isRTL ? 'يلا' : "Let's Go";
     })();
   
-    // ===== تعديل رقم في الفوتر =====
+    // ===== Change number in the footer =====
     (function updateFooterNumber() {
       const el = document.querySelector('.store-footer .grid.grid-cols-1.md\\:grid-cols-2.gap-3.saji-anime-item a.flex.flex-col.justify-center.items-center.gap-2 strong');
       if (el) el.textContent = '0000183410';
     })();
   
-    // ===== أيقونة واتساب للـ RTL =====
+    // ===== WhatsApp icon for RTL =====
     (function replaceWhatsappIcon() {
       if (!isRTL) return;
       const icon = document.querySelector('.store-footer .links-icon.sicon-whatsapp2');
@@ -73,7 +73,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       `);
     })();
   
-    // ===== إضافة عنوان قبل مقالات المدونة =====
+    // ===== Add a title before the blog posts =====
     (function insertBlogPrefix() {
       const selector = '.blog_post_title, #blog_post_title';
       document.querySelectorAll(selector).forEach((target) => {
@@ -86,7 +86,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       });
     })();
   
-    // ===== دالة السهم بعد السلايدر =====
+    // ===== Arrow after the slider =====
     const addArrowAfterSlider = () => {
       const section = document.querySelector('section#home-slider-0');
       if (section && !document.querySelector('.arrow-container')) {
@@ -108,43 +108,43 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       }
     };
   
-    // ===== دالة لحساب عدد المشتريات الديناميكي =====
+    // ===== Dynamic purchase count =====
     const getDynamicPurchaseCount = (baseCount, incrementPerDay, startDate) => {
       const today = new Date();
       const diffDays = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
       return baseCount + diffDays * incrementPerDay;
     };
   
-    // ===== اضافة شارة الخصم + شارة عدد المشتريات (النسخة الكاملة والمضبوطة) =====
-    // - للمنتجات داخل .featured_product_larg: اجمع الخصم + عداد المشتريات في نفس الحاوية (داخل .product-entry__price)
-    // - لباقي المنتجات: فقط شارة الخصم داخل .product-entry__image
+    // ===== Discount badge + purchase-count badge (full, tuned version) =====
+    // - Products inside .featured_product_larg: put the discount and the purchase counter in one container (inside .product-entry__price)
+    // - All other products: only the discount badge, inside .product-entry__image
     const applyBadges = () => {
-      // نأخذ كل .product-entry للحماية من الاختلافات (لو صفحة تستخدم بنية مختلفة)
+      // Take every .product-entry, to be safe against layout differences (a page may use another structure)
       document.querySelectorAll('.product-entry').forEach(entry => {
-        // اجلب عناصر السعر والصورة
+        // Get the price and image elements
         const priceEl = entry.querySelector('.product-entry__price');
         const imageEl = entry.querySelector('.product-entry__image');
   
         if (!priceEl || !imageEl) return;
   
-        // نبحث عن sale & regular داخل الـ price
+        // Look for sale & regular inside the price
         const salePriceEl = priceEl.querySelector('.sale-price');
         const regularPriceEl = priceEl.querySelector('.regular-price');
   
-        // إذا لم توجد قيم الأسعار، نحاول جلبها من data attributes أو نصوص بديلة
+        // If the price values are missing, try data attributes or fallback texts
         if (!salePriceEl || !regularPriceEl) {
-          // محاولة fallback: عناصر قد تكون بصيغة أخرى
+          // Fallback attempt: elements may be in another format
           const sp = priceEl.querySelector('[data-sale-price]') || priceEl.querySelector('.price--sale');
           const rp = priceEl.querySelector('[data-regular-price]') || priceEl.querySelector('.price--regular');
           if (sp && rp) {
-            // تعيين مؤقت للمتغيرات لكي يُعامل برمجياً
-            // لكن نستعمل النص لاحقًا كما في الأسفل
+            // Temporary assignment so the variables can be handled in code
+            // but the text is used later, as below
           } else {
-            return; // لا توجد معلومات كافية للأسعار → تجاهل
+            return; // Not enough price information → skip
           }
         }
   
-        // استخراج الأرقام بشكل آمن
+        // Parse the numbers safely
         const parsePrice = (el) => {
           if (!el) return NaN;
           const txt = el.dataset?.price || el.textContent || '';
@@ -157,17 +157,17 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
         if (!Number.isFinite(salePrice) || !Number.isFinite(regularPrice)) return;
         if (regularPrice <= salePrice) {
-          // لا يوجد خصم
-          // لكن نتأكد من إزالة شارة خصم قديمة إن وُجدت لتجنب التكرار
+          // No discount
+          // but make sure an old discount badge is removed, to avoid duplicates
           if (imageEl.querySelector('.discount-badge') && !entry.closest('.featured_product_larg')) {
-            // نتركها — عادة لن يحدث
+            // Leave it — normally does not happen
           }
           return;
         }
   
         const discountPercent = Math.round(((regularPrice - salePrice) / regularPrice) * 100);
   
-        // ===== إنشاء شارة الخصم كعنصر قابل لإعادة الاستخدام =====
+        // ===== Build the discount badge as a reusable element =====
         const createDiscountBadge = () => {
           const badge = document.createElement('span');
           badge.className = 'discount-badge';
@@ -186,7 +186,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
         const isFeatured = !!entry.closest('.featured_product_larg') || !!entry.closest('.Special-offer-product');
   
         if (isFeatured) {
-          // ===== داخل featured_product_larg: نجمع الشارتين داخل .price-extra في priceEl =====
+          // ===== Inside featured_product_larg: group both badges in .price-extra inside priceEl =====
           let extra = priceEl.querySelector('.price-extra');
           if (!extra) {
             extra = document.createElement('div');
@@ -204,11 +204,11 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
             priceEl.appendChild(extra);
           }
   
-          // شارة الخصم — أضف إذا لم توجد
+          // Discount badge — add it if missing
           if (!extra.querySelector('.discount-badge')) {
             extra.insertAdjacentElement('afterbegin', createDiscountBadge());
           } else {
-            // حدّث النص لو تغيرت النسبة
+            // Update the text if the percentage changed
             const existing = extra.querySelector('.discount-badge');
             if (existing && existing.textContent && existing.textContent.indexOf('%') === -1) {
               existing.textContent = `وفّر ${discountPercent}%`;
@@ -217,7 +217,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
             }
           }
   
-          // عداد المشتريات — أضف إذا لم يوجد
+          // Purchase counter — add it if missing
           if (!extra.querySelector('.purchase-count')) {
             const baseCount = 30800;
             const incrementPerDay = 48;
@@ -239,7 +239,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
             `;
             extra.appendChild(purchaseCount);
           } else {
-            // لو موجود حدّث العدد (مفيد لو السكريبت يعاد تشغيله)
+            // If it exists, update the count (useful when the script runs again)
             const pc = extra.querySelector('.purchase-count');
             if (pc) {
               pc.style.display = 'none';
@@ -251,11 +251,11 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
             }
           }
         } else {
-          // ===== لباقي المنتجات: شارة الخصم فقط داخل الصورة (.product-entry__image) =====
-          // نضعها في ركن الصورة، مع حماية من التكرار
+          // ===== All other products: discount badge only, inside the image (.product-entry__image) =====
+          // Put it in the image corner, guarded against duplicates
           if (!imageEl.querySelector('.discount-badge')) {
             const badge = createDiscountBadge();
-            // نعطيها موقع كـ absolute داخل الصورة
+            // Position it absolutely inside the image
             imageEl.style.position = imageEl.style.position || 'relative';
             badge.style.cssText += `
               position:absolute;
@@ -269,7 +269,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
             `;
             imageEl.appendChild(badge);
           } else {
-            // لو موجود حدّث النص فقط
+            // If it exists, only update the text
             const existing = imageEl.querySelector('.discount-badge');
             if (existing) existing.textContent = `وفّر ${discountPercent}%`;
           }
@@ -277,12 +277,12 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       });
     };
   
-    // ===== إضافة صورة الفوتر (مثل الأول) مع fade-in =====
+    // ===== Add the footer image (as before) with a fade-in =====
     const addFooterImage = () => {
       const footerContainer = document.querySelector('.footer-bottom');
       if (!footerContainer) return;
   
-      // لو الصورة مضافة مسبقاً، لا نكررها
+      // If the image was already added, do not add it again
       if (footerContainer.nextElementSibling?.classList.contains('footer-img')) return;
   
       const img = document.createElement('img');
@@ -291,16 +291,16 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       img.className = 'footer-img';
       img.style.cssText = `display: block;margin: 20px auto 0;opacity: 0;transition: opacity 0.7s ease;max-width:100%;height:auto;`;
   
-      // إدراج الصورة بعد الفوتر مباشرة
+      // Insert the image right after the footer
       footerContainer.insertAdjacentElement('afterend', img);
   
-      // تأثير الظهور بعد التحميل
+      // Fade-in effect after loading
       img.addEventListener('load', () => {
         img.style.opacity = '1';
       });
     };
   
-    // ===== شارة الأكثر مبيعًا و"ينفد خلال أيام" =====
+    // ===== Best-seller badge and "selling out in days" =====
     // product-badges.js (window.__lunelApplyProductBadges) is the single
     // source of truth for all product ribbons/badges. This function only
     // delegates to it and never renders its own generic badges, so the two
@@ -311,7 +311,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       }
     };
   
-    // ===== مشتري موثق =====
+    // ===== Verified buyer =====
     (function addVerifiedBuyer() {
       document.querySelectorAll('.testimonials-content').forEach((el) => {
         const text = isRTL ? 'مشتري موثق' : 'Verified Buyer';
@@ -321,7 +321,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       });
     })();
   
-    // ===== استبدال الصورة بأيقونة المستخدم =====
+    // ===== Replace the image with a user icon =====
     const replaceAvatarWithIcon = (el) => {
       const img = el.querySelector('img');
       if (img && !el.querySelector('.sicon-user')) {
@@ -333,7 +333,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
     };
     document.querySelectorAll('.s-user-menu-avatar-wrap').forEach(replaceAvatarWithIcon);
   
-    // ===== زر "اشتري الآن" ديناميكي =====
+    // ===== Dynamic "Buy now" button =====
     const updateBuyButtons = () => {
       const text = isRTL ? 'اشتري الآن' : 'Buy Now';
       document.querySelectorAll('.s-block--influencer-videos .btn--add-to-cart button').forEach((btn) => {
@@ -341,12 +341,12 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       });
     };
 
-    // ===== نسخ العناوين الفرعية لبطاقات العرض الخاص =====
+    // ===== Copy subtitles to the special-offer cards =====
     const enhanceSpecialOfferCards = () => {
       const section = document.querySelector('.Special-offer-product');
       if (!section) return;
 
-      // جمع العناوين الفرعية من البطاقات التي تحتوي عليها
+      // Collect the subtitles from the cards that have one
       const subtitleMap = {};
       section.querySelectorAll('custom-salla-product-card').forEach(card => {
         const pid = card.getAttribute('data-product-id') || card.id;
@@ -354,7 +354,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
         if (sub && pid) subtitleMap[pid] = sub.textContent.trim();
       });
 
-      // إضافة العنوان الفرعي للبطاقات التي لا تحتوي عليه
+      // Add the subtitle to the cards that lack one
       section.querySelectorAll('custom-salla-product-card').forEach(card => {
         const pid = card.getAttribute('data-product-id') || card.id;
         const textInfo = card.querySelector('.text-info');
@@ -369,7 +369,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
         if (title) title.insertAdjacentElement('afterend', p);
       });
 
-      // تحويل زر الأيقونة إلى زر نصي (مطابقة للبطاقة المميزة)
+      // Turn the icon button into a text button (to match the featured card)
       const addText = isRTL ? 'إضافة' : 'Add';
       section.querySelectorAll('.product-entry--horizontal .product_addCart_mini').forEach(mini => {
         if (mini.dataset.textified) return;
@@ -386,9 +386,9 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       });
     };
 
-    // ===== مراقب التغييرات (MutationObserver) =====
+    // ===== Change watcher (MutationObserver) =====
     const observer = new MutationObserver((mutations) => {
-      // استخدم debounce بسيط داخل المراقب لتقليل تكرار التنفيذ عند تغيرات كثيرة
+      // Simple debounce inside the observer, to avoid re-running on bursts of changes
       if (observer._pending) clearTimeout(observer._pending);
       observer._pending = setTimeout(() => {
         addArrowAfterSlider();
@@ -404,7 +404,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
     observer.observe(document.body, { childList: true, subtree: true });
   
-    // ===== استدعاءات أولية =====
+    // ===== Initial calls =====
     addArrowAfterSlider();
     applyBadges();
     addBadgeToProducts();
@@ -431,14 +431,14 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   </svg>
        
       `;
-     // ✅ إضافة الزر داخل القسم بعد الداتا (في نهاية المحتوى)
+     // ✅ Add the button inside the section, after the data (at the end of the content)
       section.insertAdjacentElement("beforeend", button);
     });
   });
   
   
   function addDiscountBadgeToProductPage() {
-    // نتحقق من أننا داخل صفحة المنتج
+    // Make sure we are on a product page
     const productPage = document.querySelector('.product_page');
     if (!productPage) return;
   
@@ -447,7 +447,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
     if (!beforePriceEl || !totalPriceEl) return;
   
-    // استخراج الأرقام بشكل آمن من النص
+    // Parse the numbers safely from the text
     const parsePrice = (el) => {
       if (!el) return NaN;
       const text = el.textContent || '';
@@ -459,10 +459,10 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
     if (!beforePrice || !totalPrice || beforePrice <= totalPrice) return;
   
-    // حساب نسبة الخصم
+    // Compute the discount percentage
     const discountPercent = Math.round(((beforePrice - totalPrice) / beforePrice) * 100);
   
-    // إنشاء شارة الخصم
+    // Create the discount badge
     const badge = document.createElement('span');
     badge.className = 'discount-badge-single';
     badge.textContent = `وفّر ${discountPercent}%`;
@@ -478,13 +478,13 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       line-height: initial;
     `;
   
-    // إضافتها بعد before-price-single إن لم تكن موجودة
+    // Add it after before-price-single if not already there
     if (!beforePriceEl.parentElement.querySelector('.discount-badge-single')) {
       beforePriceEl.insertAdjacentElement('afterend', badge);
     }
   }
   
-  // تشغيلها عند تحميل الصفحة
+  // Run it on page load
   document.addEventListener('DOMContentLoaded', addDiscountBadgeToProductPage);
   
   
@@ -501,31 +501,31 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
     const subtitleEl = productPage.querySelector('.product-entry__sub-title');
     if (!titleEl || !subtitleEl) return;
   
-    // 🔸 أضف كلاس مميز للأب
+    // 🔸 Add a distinct class to the parent
     const parent = titleEl.parentElement;
     parent.classList.add('product-title-container-enhanced');
   
-    // 🔸 الدالة التي تحسب العدد الديناميكي
+    // 🔸 Function that computes the dynamic count
     const getDynamicPurchaseCount = (baseCount, incrementPerDay, startDate) => {
       const today = new Date();
       const diffDays = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
       return baseCount + diffDays * incrementPerDay;
     };
   
-    // حساب العدد الحالي
-    const baseCount = 30800; // البداية
-    const incrementPerDay = 48; // كم يزيد يومياً
-    const startDate = new Date('2026-01-01'); // تاريخ البداية
+    // Compute the current count
+    const baseCount = 30800; // Starting value
+    const incrementPerDay = 48; // Increase per day
+    const startDate = new Date('2026-01-01'); // Start date
     const currentCount = getDynamicPurchaseCount(baseCount, incrementPerDay, startDate);
   
-    // 🔸 إنشاء الدف الجديد الذي يحتوي على العنوان الفرعي + العداد
+    // 🔸 Create the new div holding the subtitle + counter
     const infoWrapper = document.createElement('div');
    infoWrapper.classList.add('product-subinfo', 'flex-row', 'flex', 'gap-3', 'items-center', 'justify-between','mb-2');
     
-    // نقل العنوان الفرعي إلى الداخل (وليس نسخه)
+    // Move the subtitle inside (not copy it)
     infoWrapper.appendChild(subtitleEl);
   
-    // إنشاء عداد المشتريات
+    // Create the purchase counter
     const purchaseCounter = document.createElement('span');
     purchaseCounter.className = 'purchase-count';
     purchaseCounter.textContent = `تم شراءه ${currentCount.toLocaleString()} مرة`;
@@ -542,11 +542,11 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
     infoWrapper.appendChild(purchaseCounter);
   
-    // 🔸 إدراج الدف الجديد بعد .product-title
+    // 🔸 Insert the new div after .product-title
     titleEl.insertAdjacentElement('afterend', infoWrapper);
   }
   
-  // تشغيل الدالة عند تحميل الصفحة
+  // Run the function on page load
   document.addEventListener('DOMContentLoaded', addPurchaseCounterToProductPage);
   
   
@@ -562,19 +562,19 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
   
   function addProductDetailsHeading() {
-    // نتحقق من وجود العنصر #salla-metadata
+    // Check that #salla-metadata exists
     const metadata = document.querySelector('#salla-metadata');
     if (!metadata) return;
   
-    // نتحقق من اتجاه الصفحة (rtl أو ltr)
+    // Check the page direction (rtl or ltr)
     const isLTR = document.documentElement.getAttribute('dir') === 'ltr';
   
-    // إنشاء العنوان
+    // Create the title
     const heading = document.createElement('h2');
     heading.className = 'product-details-heading';
     heading.textContent = isLTR ? 'Product Details' : 'تفاصيل المنتج';
   
-    // بعض التنسيقات البسيطة
+    // Some simple styling
     heading.style.cssText = `
       margin: 1.5rem 0;
       font-size: 1.3rem !important;
@@ -583,11 +583,11 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       letter-spacing: normal !important;
     `;
   
-    // إدراج العنوان قبل محتوى #salla-metadata
+    // Insert the title before the #salla-metadata content
     metadata.insertAdjacentElement('beforebegin', heading);
   }
   
-  // تشغيلها بعد تحميل الصفحة
+  // Run it after the page loads
   document.addEventListener('DOMContentLoaded', addProductDetailsHeading);
   
   
@@ -622,11 +622,11 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
         if (swiperContainer._customScrollbarInitialized) return;
         swiperContainer._customScrollbarInitialized = true;
   
-        // إزالة أي scrollbar سابق
+        // Remove any previous scrollbar
         const prev = detailsWrapper.querySelector(".custom-slider-scrollbar");
         if (prev) prev.remove();
   
-        // إنشاء الشريط
+        // Create the bar
         const scrollbar = document.createElement("div");
         scrollbar.className = "custom-slider-scrollbar";
         scrollbar.style.cssText = `
@@ -656,7 +656,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
         scrollbar.appendChild(thumb);
   
-        // وضعه بعد pagination أو بعد السلايدر
+        // Place it after the pagination or after the slider
         const pagination = detailsWrapper.querySelector(".swiper-pagination");
         if (pagination) {
           pagination.insertAdjacentElement("afterend", scrollbar);
@@ -664,7 +664,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
           swiperContainer.insertAdjacentElement("beforeend", scrollbar); // ✅ FIXED
         }
   
-        // تحديث المؤشر ليتحرك حسب السلايد النشط
+        // Update the indicator to follow the active slide
         let rafId = null;
         function scheduleUpdate() {
           if (rafId) return;
@@ -683,7 +683,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
             const activeIndex = slidesArr.findIndex(s => s.classList.contains("swiper-slide-active"));
             const idx = activeIndex >= 0 ? activeIndex : 0;
   
-            const thumbWidth = 100 / total; // عرض كل خطوة
+            const thumbWidth = 100 / total; // Width of each step
             const leftPercent = idx * thumbWidth;
             thumb.style.width = `${thumbWidth}%`;
             thumb.style.left = `${leftPercent}%`;
@@ -692,7 +692,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
           }
         }
   
-        // مراقبة تغيّر الكلاسات داخل السلايدر
+        // Watch class changes inside the slider
         const activeObserver = new MutationObserver(muts => {
           for (const m of muts) {
             if (m.type === "attributes" && m.attributeName === "class") {
@@ -710,7 +710,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
   
         scheduleUpdate();
   
-        // تنظيف
+        // Cleanup
         swiperContainer._customScrollbarCleanup = () => {
           try {
             activeObserver.disconnect();
@@ -733,7 +733,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
     const accItems = document.querySelectorAll("#metadata-name .accordion");
     const accContentItems = document.querySelectorAll("#metadata-name .accordion-content");
   
-    // نتأكد أن العناصر موجودة
+    // Make sure the elements exist
     if (accItems.length > 0 && accContentItems.length > 0) {
       const lastAcc = accItems[accItems.length - 1];
       const lastAccContent = accContentItems[accContentItems.length - 1];
@@ -741,7 +741,7 @@ console.log('[Lunel] script.js loaded, version', window.LUNEL_REPO_VERSION);
       lastAcc.classList.add("active");
       lastAccContent.classList.add("active");
   
-      observer.disconnect(); // إيقاف المراقبة بعد التنفيذ
+      observer.disconnect(); // Stop observing after it runs
     }
   });
   

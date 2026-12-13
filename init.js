@@ -1,6 +1,7 @@
 /**
  * Lunel Bundles — single entry for external sites (e.g. jsDelivr).
  * banner-images.js loads first, independently of the chain below.
+ * remove-availability-badge.js also loads on its own, right after it.
  * discount-popup.js loads right after salla-custom.css, in parallel with the rest.
  * Loads assets strictly in order: salla-custom.css → style.css →
  * lunel-constants.js → badge-icons.js → products.js → bundles.js →
@@ -97,6 +98,14 @@
   }
 
   loadScript(urlFor('assets/js/banner-images.js')).catch(function (err) {
+    if (window.console && console.error) {
+      console.error(err && err.message ? err.message : err);
+    }
+  });
+
+  // Removes the theme's "متوفر" availability chip from product cards. It has
+  // no dependencies, so it does not wait for the chain below.
+  loadScript(urlFor('assets/js/remove-availability-badge.js')).catch(function (err) {
     if (window.console && console.error) {
       console.error(err && err.message ? err.message : err);
     }

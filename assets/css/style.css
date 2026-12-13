@@ -311,16 +311,10 @@ body .featured_product_larg a.product-entry__title {
 }
 
 /* All product badges are static, to keep the store calm:
-   Lunel badges (best value, new arrival, extra gifts, free delivery…) and the
-   ping halo of the theme's availability badge (in stock / out of stock). */
+   Lunel badges (best value, new arrival, extra gifts, free delivery…). */
 .lunel-product-badge,
 .fast-animate-pulse {
   animation: none !important;
-}
-
-.stock-icone::after {
-  animation: none !important;
-  display: none !important;
 }
 
 div#salla-metadata strong {

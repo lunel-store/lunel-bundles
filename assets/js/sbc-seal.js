@@ -49,9 +49,10 @@
       '.' + MOVED_CLASS + '{position:relative!important;z-index:0!important;display:flex!important;justify-content:center!important;align-items:flex-end!important;width:100%!important;height:44px!important;margin:12px 0 ' + 'var(' + CLEAR_VAR + ',16px)!important;padding:0!important;background:transparent!important;pointer-events:none}',
       // Only the pill itself is clickable, not the full-width row around it.
       '.' + MOVED_CLASS + ' ' + FRAME_SELECTOR + '{position:static!important;z-index:auto!important;translate:none!important;pointer-events:auto;border-radius:999px;box-shadow:0 4px 14px rgba(37,36,45,.14);flex:none!important;display:block!important}',
-      // Opened card: rounded like the footer cards, and above footer content.
+      // Opened card: above footer content. SBC draws the card inside the
+      // frame on its own background, so no extra radius or shadow here.
       '.' + MOVED_CLASS + '.' + OPEN_CLASS + '{z-index:30!important}',
-      '.' + MOVED_CLASS + '.' + OPEN_CLASS + ' ' + FRAME_SELECTOR + '{border-radius:16px;box-shadow:0 12px 32px rgba(37,36,45,.18)}',
+      '.' + MOVED_CLASS + '.' + OPEN_CLASS + ' ' + FRAME_SELECTOR + '{border-radius:0;box-shadow:none}',
       // Inside the footer the seal is one more item of the trust row.
       '.' + IN_FOOTER_CLASS + '{margin:4px 0 14px!important}',
     ].join('\n');
